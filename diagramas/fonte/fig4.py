@@ -2,7 +2,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from matplotlib.patches import FancyBboxPatch, Rectangle
-W,H=960,1070
+W,H=960,1100
 fig,ax=plt.subplots(figsize=(9.6,9.6*H/W),dpi=110)
 ax.set_xlim(0,W); ax.set_ylim(H,0); ax.axis("off")
 INK="#1f2937"; EDGE="#374151"; GRID="#9ca3af"
@@ -56,7 +56,8 @@ msg(y,"p","t","409: erro de sequência, nada é gravado",ret=True)
 y=top+200+36
 msg(y,"t","a","exibe o resultado",ret=True)
 y+=50
-ax.add_patch(Rectangle((40,y),880,34,fc="#fff8dc",ec="#c9a227",lw=1,zorder=2))
-ax.text(52,y+17,"Nota: perfil sem permissão (403) ou token inexistente (404) encerram antes da validação, sem gravar nada.",ha="left",va="center",fontsize=8.6,color="#5b4a00",zorder=3)
+ax.add_patch(Rectangle((40,y),880,56,fc="#fff8dc",ec="#c9a227",lw=1,zorder=2))
+ax.text(52,y+16,"Nota 1: perfil sem permissão (403) ou token inexistente (404) encerram antes da validação, sem gravar nada.",ha="left",va="center",fontsize=8.6,color="#5b4a00",zorder=3)
+ax.text(52,y+38,"Nota 2: na saída há uma confirmação extra, com a hora da entrada e o tempo na escola; a permanência vai na notificação.",ha="left",va="center",fontsize=8.6,color="#5b4a00",zorder=3)
 fig.savefig("fig4_sequencia.png",bbox_inches="tight",pad_inches=0.15,facecolor="white")
 print(y)

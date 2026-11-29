@@ -17,7 +17,8 @@ function closeMobileNav(){
 }
 function applyRole(){
   const manager=isManager(),operator=isOperator();
-  qsa('.role-manager').forEach(el=>el.classList.toggle('hidden',!manager));
+  // Usa uma classe própria: a classe 'hidden' controla painéis abertos/fechados e não pode ser reaproveitada aqui.
+  qsa('.role-manager').forEach(el=>el.classList.toggle('role-hidden',!manager));
   qsa('.role-op').forEach(el=>el.classList.toggle('hidden',!operator));
   $('userName').textContent=currentUser?.name||'';
   $('userRole').textContent=roleName(currentUser?.role);

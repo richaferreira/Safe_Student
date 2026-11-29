@@ -16,6 +16,7 @@
   <link rel="stylesheet" href="css/school-experience.css" />
   <link rel="stylesheet" href="css/evolution.css" />
   <link rel="stylesheet" href="css/interface-polish.css" />
+  <link rel="stylesheet" href="css/enrollment-flow.css" />
 </head>
 <body>
 <a class="skip-link" href="#mainContent">Pular para o conteúdo</a>
@@ -183,17 +184,49 @@
 
       <section id="view-students" class="view-section hidden">
         <article class="panel"><div class="section-title"><div><span class="section-kicker">Cadastros</span><h2>Alunos e vínculos familiares</h2></div><button id="newStudentBtn" class="btn primary role-manager">Nova matrícula</button></div><div class="toolbar"><input id="studentSearch" placeholder="Buscar por nome, matrícula ou turma" /><select id="studentStatusFilter"><option value="">Todos os status</option><option value="ATIVO">Ativos</option><option value="INATIVO">Inativos</option></select></div><div id="studentsTable" class="table-wrap"></div></article>
-        <article id="studentFormPanel" class="panel hidden role-manager enrollment-wizard">
-          <div class="wizard-head"><div><span class="section-kicker">Matrícula integrada</span><h2>Novo aluno e responsáveis</h2><p>O aluno só é salvo depois que todos os responsáveis informados forem validados.</p></div><button id="cancelStudentBtn" type="button" class="icon-btn" aria-label="Fechar cadastro"><svg class="nav-icon"><use href="#i-close"/></svg></button></div>
-          <div class="wizard-steps"><span class="active">1 Dados do aluno</span><span>2 Responsáveis</span><span>3 Revisão</span></div>
-          <div class="wizard-section"><h3>Dados do aluno</h3><div class="form-grid"><label>Nome completo<input id="newStudentName" maxlength="120" required /></label><label>Matrícula<input id="newStudentEnrollment" maxlength="40" required /></label><label>Turma <button id="quickNewClassBtn" type="button" class="text-btn inline-btn">+ Nova turma</button><select id="newStudentClass" required></select></label></div></div>
-          <div class="wizard-section"><div class="section-title"><div><h3>Responsáveis autorizados</h3><p class="hint">Adicione até quatro responsáveis. Contas existentes são vinculadas; novos responsáveis recebem convite.</p></div><button id="addGuardianBtn" type="button" class="btn secondary">+ Adicionar responsável</button></div><div id="guardianRows" class="guardian-builder"></div></div>
-          <div class="wizard-section review-box"><h3>Revisão antes de salvar</h3><div id="studentReview" class="review-summary"></div></div>
-          <div class="form-actions"><button id="saveStudentBtn" type="button" class="btn primary">Confirmar matrícula e vínculos</button><button id="cancelStudentBtnBottom" type="button" class="btn secondary">Cancelar</button></div>
+        <article id="studentFormPanel" class="panel hidden role-manager enrollment-wizard as-modal" role="dialog" aria-modal="true" aria-labelledby="wizardTitle">
+          <div class="wizard-head">
+            <div><span class="section-kicker">Matrícula integrada</span><h2 id="wizardTitle">Novo aluno e responsáveis</h2><p>O aluno só é salvo depois que todos os responsáveis informados forem validados.</p></div>
+            <button id="cancelStudentBtn" type="button" class="icon-btn" aria-label="Fechar cadastro"><svg class="nav-icon"><use href="#i-close"/></svg></button>
+          </div>
+          <ol class="wizard-steps" id="wizardSteps">
+            <li data-step-indicator="1" class="active"><span class="step-num">1</span><span class="step-label">Dados do aluno</span></li>
+            <li data-step-indicator="2"><span class="step-num">2</span><span class="step-label">Responsáveis</span></li>
+            <li data-step-indicator="3"><span class="step-num">3</span><span class="step-label">Revisão</span></li>
+          </ol>
+          <div class="wizard-body">
+            <section class="wizard-section" data-step="1">
+              <h3>Dados do aluno</h3>
+              <div class="form-grid">
+                <label>Nome completo<input id="newStudentName" maxlength="120" autocomplete="off" required /></label>
+                <label>Matrícula<input id="newStudentEnrollment" maxlength="40" autocomplete="off" required /></label>
+                <label><span class="label-row"><span>Turma</span><button id="quickNewClassBtn" type="button" class="text-btn inline-btn">+ Nova turma</button></span><select id="newStudentClass" required></select></label>
+              </div>
+            </section>
+            <section class="wizard-section hidden" data-step="2">
+              <div class="section-title">
+                <div><h3>Responsáveis autorizados</h3><p class="hint">Adicione de um a quatro responsáveis. Contas já ativas são vinculadas; novos responsáveis recebem um código de convite.</p></div>
+                <button id="addGuardianBtn" type="button" class="btn secondary">+ Adicionar responsável</button>
+              </div>
+              <div id="guardianRows" class="guardian-builder"></div>
+            </section>
+            <section class="wizard-section hidden" data-step="3">
+              <h3>Revisão antes de salvar</h3>
+              <div id="studentReview" class="review-summary"></div>
+            </section>
+          </div>
+          <p id="wizardError" class="wizard-error hidden" role="alert"></p>
+          <div class="form-actions wizard-actions">
+            <button id="cancelStudentBtnBottom" type="button" class="btn secondary">Cancelar</button>
+            <span class="spacer"></span>
+            <button id="wizardBackBtn" type="button" class="btn secondary hidden">Voltar</button>
+            <button id="wizardNextBtn" type="button" class="btn primary">Avançar</button>
+            <button id="saveStudentBtn" type="button" class="btn primary hidden">Confirmar matrícula e vínculos</button>
+          </div>
         </article>
         <article id="invitationResult" class="panel hidden role-manager" aria-live="polite"><div class="section-title"><div><span class="section-kicker">Ativação familiar</span><h2>Convites gerados</h2></div></div><div id="invitationList" class="invite-result-list"></div></article>
-        <article id="editStudentPanel" class="panel hidden role-manager"><h2>Editar cadastro do aluno</h2><div class="form-grid"><label>Nome<input id="editStudentName" maxlength="120" /></label><label>Matrícula<input id="editStudentEnrollment" maxlength="40" /></label><label>Turma<select id="editStudentClass"></select></label><label>Situação<select id="editStudentStatus"><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option></select></label></div><div class="form-actions"><button id="saveEditStudentBtn" type="button" class="btn primary">Salvar alterações</button><button id="cancelEditStudentBtn" type="button" class="btn secondary">Cancelar</button></div></article>
-        <article id="linkPanel" class="panel hidden role-manager"><h2>Adicionar responsável ao aluno</h2><label>Aluno<select id="linkStudent"></select></label><label>Tipo de responsável<select id="linkMode"><option value="existing">Pessoa que já tem acesso</option><option value="new">Pessoa sem conta (gerar convite)</option></select></label><div id="linkExistingFields"><label>Responsável ativo<select id="linkGuardian"></select></label></div><div id="linkNewFields" class="form-grid hidden"><label>Nome completo<input id="linkGuardianName" maxlength="120" /></label><label>E-mail<input id="linkGuardianEmail" type="email" /></label><label>Telefone com DDD<input id="linkGuardianPhone" type="tel" /></label><label>Vínculo<select id="linkGuardianRelation"><option>Mãe</option><option>Pai</option><option>Responsável legal</option><option>Outro</option></select></label><label>CPF (opcional)<input id="linkGuardianCpf" maxlength="14" placeholder="000.000.000-00" /></label></div><div class="form-actions"><button id="saveLinkBtn" class="btn primary" type="button">Confirmar vínculo</button><button id="cancelLinkBtn" class="btn secondary" type="button">Cancelar</button></div></article>
+        <article id="editStudentPanel" class="panel hidden role-manager as-modal" role="dialog" aria-modal="true"><h2>Editar cadastro do aluno</h2><div class="form-grid"><label>Nome<input id="editStudentName" maxlength="120" /></label><label>Matrícula<input id="editStudentEnrollment" maxlength="40" /></label><label>Turma<select id="editStudentClass"></select></label><label>Situação<select id="editStudentStatus"><option value="ATIVO">Ativo</option><option value="INATIVO">Inativo</option></select></label></div><div class="form-actions"><button id="saveEditStudentBtn" type="button" class="btn primary">Salvar alterações</button><button id="cancelEditStudentBtn" type="button" class="btn secondary">Cancelar</button></div></article>
+        <article id="linkPanel" class="panel hidden role-manager as-modal" role="dialog" aria-modal="true"><h2>Adicionar responsável ao aluno</h2><label>Aluno<select id="linkStudent"></select></label><label>Tipo de responsável<select id="linkMode"><option value="existing">Pessoa que já tem acesso</option><option value="new">Pessoa sem conta (gerar convite)</option></select></label><div id="linkExistingFields"><label>Responsável ativo<select id="linkGuardian"></select></label></div><div id="linkNewFields" class="form-grid hidden"><label>Nome completo<input id="linkGuardianName" maxlength="120" /></label><label>E-mail<input id="linkGuardianEmail" type="email" /></label><label>Telefone com DDD<input id="linkGuardianPhone" type="tel" /></label><label>Vínculo<select id="linkGuardianRelation"><option>Mãe</option><option>Pai</option><option>Responsável legal</option><option>Outro</option></select></label><label>CPF (opcional)<input id="linkGuardianCpf" maxlength="14" placeholder="000.000.000-00" /></label></div><div class="form-actions"><button id="saveLinkBtn" class="btn primary" type="button">Confirmar vínculo</button><button id="cancelLinkBtn" class="btn secondary" type="button">Cancelar</button></div></article>
       </section>
 
       <section id="view-classes" class="view-section hidden role-manager">
@@ -319,6 +352,17 @@
 </main>
 <footer class="site-footer"><span><strong>Safe Student</strong> · Gestão escolar com propósito <small>Ambiente acadêmico com dados fictícios · Não utilizar dados reais.</small></span><span>Mais presença. Mais aprendizado. Mais oportunidades.</span></footer>
 <!-- JavaScript organizado por responsabilidade. A ordem é importante porque o MVP não usa bundler. -->
+<article id="exitConfirmPanel" class="panel hidden as-modal confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="exitConfirmTitle" aria-describedby="exitConfirmMessage">
+  <span class="section-kicker">Portaria</span>
+  <h2 id="exitConfirmTitle">Confirmar a saída do aluno?</h2>
+  <p id="exitConfirmMessage" class="hint"></p>
+  <dl class="review-list" id="exitConfirmDetails"></dl>
+  <div class="form-actions wizard-actions">
+    <button id="exitCancelBtn" type="button" class="btn secondary">Cancelar</button>
+    <span class="spacer"></span>
+    <button id="exitConfirmBtn" type="button" class="btn primary danger-action">Confirmar saída</button>
+  </div>
+</article>
 <script src="js/core/state.js"></script>
 <script src="js/core/helpers.js"></script>
 <script src="js/core/api.js"></script>

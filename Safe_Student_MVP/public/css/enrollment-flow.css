@@ -1,0 +1,85 @@
+/* Matrícula em janela, com passos, e confirmação de saída. Usa as variáveis do tema (claro e escuro). */
+.role-hidden{display:none!important}
+
+/* ---- Painéis que abrem como janela ---- */
+.panel.as-modal:not(.hidden){
+  position:fixed;z-index:1000;top:50%;left:50%;transform:translate(-50%,-50%);
+  width:min(880px,calc(100vw - 2rem));max-height:calc(100vh - 3rem);overflow:auto;margin:0;
+  border-radius:18px;background:var(--surface);border:1px solid var(--line);
+  box-shadow:0 0 0 100vmax rgba(15,23,42,.58),0 24px 60px rgba(0,0,0,.35);
+  animation:modal-in .16s ease-out;
+}
+@keyframes modal-in{from{opacity:0;transform:translate(-50%,-48%)}to{opacity:1;transform:translate(-50%,-50%)}}
+@media (prefers-reduced-motion:reduce){.panel.as-modal:not(.hidden){animation:none}}
+
+/* ---- Cabeçalho ---- */
+.enrollment-wizard{padding:1.5rem 1.6rem 0}
+.wizard-head{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem}
+.wizard-head h2{margin:.15rem 0 .2rem;font-size:1.3rem}
+.wizard-head p{margin:0;color:var(--muted);font-size:.9rem}
+.wizard-head .icon-btn{flex:none}
+
+/* ---- Passos ---- */
+.enrollment-wizard .wizard-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem;padding:0;margin:1.2rem 0 1rem}
+.enrollment-wizard .wizard-steps li{display:flex;align-items:center;gap:.6rem;padding:.65rem .8rem;border-radius:12px;
+  background:var(--surface-2);color:var(--muted);border:1px solid transparent;font-weight:700;font-size:.85rem}
+.enrollment-wizard .wizard-steps li span{padding:0;background:none;color:inherit;border-radius:0;font-size:inherit;font-weight:inherit}
+.enrollment-wizard .wizard-steps .step-num{display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:50%;
+  background:var(--surface);border:1.5px solid var(--line);font-size:.8rem}
+.enrollment-wizard .wizard-steps li.active{background:var(--action-soft,#e9f1f8);color:var(--action-soft-text,#173b5c);border-color:var(--ss-blue,#0e67c8)}
+.enrollment-wizard .wizard-steps li.active .step-num{background:var(--ss-blue,#0e67c8);border-color:var(--ss-blue,#0e67c8);color:#fff}
+.enrollment-wizard .wizard-steps li.done{color:var(--success)}
+.enrollment-wizard .wizard-steps li.done .step-num{background:var(--success);border-color:var(--success);color:#fff}
+@media (max-width:640px){.enrollment-wizard .wizard-steps .step-label{display:none}.enrollment-wizard .wizard-steps li{justify-content:center}}
+
+/* ---- Conteúdo de cada passo ---- */
+.wizard-body{min-height:260px}
+.enrollment-wizard .wizard-section{padding:.4rem 0 1rem;border:0}
+.enrollment-wizard .wizard-section h3{margin:.2rem 0 .8rem;font-size:1.05rem}
+.enrollment-wizard .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.9rem 1rem;align-items:start}
+.enrollment-wizard .form-grid label:first-child{grid-column:1/-1}
+.enrollment-wizard label{display:grid;gap:.35rem;font-weight:700;font-size:.82rem;color:var(--ink-soft,var(--ink))}
+.enrollment-wizard input,.enrollment-wizard select{width:100%;padding:.7rem .8rem;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:inherit;font-weight:500}
+.enrollment-wizard input:focus,.enrollment-wizard select:focus{outline:2px solid var(--ss-blue,#0e67c8);outline-offset:1px}
+.enrollment-wizard .label-row{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem;min-height:1.2rem}
+.enrollment-wizard .inline-btn{margin:0;font-weight:600;font-size:.8rem}
+.enrollment-wizard .section-title{display:flex;justify-content:space-between;align-items:flex-start;gap:1rem;margin-bottom:.9rem}
+.enrollment-wizard .section-title h3{margin:0 0 .2rem}
+.enrollment-wizard .hint{margin:0;color:var(--muted);font-size:.85rem;font-weight:500}
+
+/* ---- Responsáveis ---- */
+.enrollment-wizard .guardian-builder{display:grid;gap:.9rem}
+.enrollment-wizard .guardian-builder-row{padding:1rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:var(--surface-2)}
+.enrollment-wizard .guardian-builder-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:.8rem}
+.enrollment-wizard .guardian-builder-row .form-grid label:first-child{grid-column:auto}
+.enrollment-wizard .guardian-kind{display:flex;gap:.5rem;margin-bottom:.9rem;flex-wrap:wrap}
+.enrollment-wizard .guardian-kind label{display:flex;align-items:center;gap:.45rem;padding:.5rem .8rem;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);cursor:pointer;font-size:.82rem}
+.enrollment-wizard .guardian-kind label:has(input:checked){border-color:var(--ss-blue,#0e67c8);background:var(--action-soft,#e9f1f8);color:var(--action-soft-text,#173b5c)}
+.enrollment-wizard .guardian-kind input{width:auto;margin:0}
+
+/* ---- Revisão ---- */
+.enrollment-wizard .review-summary{display:grid!important;grid-template-columns:1fr!important;gap:1rem;padding:0;background:none;border:0}
+.enrollment-wizard .review-summary>*{grid-column:1/-1!important;min-width:0}
+.review-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem;margin:0}
+.review-list div{padding:.8rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.review-list dt{font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:800}
+.review-list dd{margin:.25rem 0 0;font-weight:700;overflow-wrap:anywhere}
+.review-guardians{list-style:none;margin:0;padding:0;display:grid;gap:.5rem}
+.review-guardians li{display:flex;justify-content:space-between;gap:1rem;padding:.7rem 1rem;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.review-guardians li span{color:var(--muted);font-size:.85rem;text-align:right}
+.review-summary h4{margin:.2rem 0 0;font-size:.95rem}
+@media (max-width:640px){.review-list{grid-template-columns:1fr}.enrollment-wizard .form-grid{grid-template-columns:1fr}}
+
+/* ---- Erro e ações ---- */
+.wizard-error{margin:.2rem 0 .6rem;padding:.65rem .9rem;border-radius:10px;background:var(--danger-tint);color:var(--danger);font-weight:700;font-size:.88rem}
+.wizard-actions{position:sticky;bottom:0;display:flex;align-items:center;gap:.6rem;margin:0 -1.6rem;padding:.9rem 1.6rem;background:var(--surface);border-top:1px solid var(--line)}
+.wizard-actions .spacer{flex:1}
+
+/* ---- Confirmação de saída ---- */
+.panel.confirm-card:not(.hidden){width:min(540px,calc(100vw - 2rem));padding:1.5rem 1.6rem 0}
+.confirm-card h2{margin:.15rem 0 .4rem;font-size:1.3rem}
+.confirm-card .review-list{grid-template-columns:repeat(2,minmax(0,1fr));margin:1rem 0 1.1rem}
+.confirm-card .review-list .stay{grid-column:1/-1;background:var(--action-soft,#e9f1f8);border-color:var(--ss-blue,#0e67c8)}
+.confirm-card .review-list .stay dd{font-size:1.25rem}
+.confirm-card .wizard-actions{margin:0 -1.6rem}
