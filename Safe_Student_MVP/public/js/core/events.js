@@ -153,15 +153,15 @@ function bindEvents(){
   $('studentSearch').addEventListener('input',renderStudents);
   $('studentStatusFilter').addEventListener('change',renderStudents);
   $('newStudentBtn').addEventListener('click',openStudentForm);
-  $('cancelStudentBtn').addEventListener('click',()=>$('studentFormPanel').classList.add('hidden'));
-  $('cancelStudentBtnBottom').addEventListener('click',()=>$('studentFormPanel').classList.add('hidden'));
+  $('cancelStudentBtn').addEventListener('click',closeStudentForm);$('wizardNextBtn').addEventListener('click',wizardNext);$('wizardBackBtn').addEventListener('click',wizardBack);document.addEventListener('keydown',e=>{if(e.key==='Escape'){['studentFormPanel','editStudentPanel','linkPanel'].forEach(id=>$(id)&&$(id).classList.add('hidden'));closeExitConfirm(false)}});$('exitCancelBtn').addEventListener('click',()=>closeExitConfirm(false));$('exitConfirmBtn').addEventListener('click',()=>closeExitConfirm(true));
+  $('cancelStudentBtnBottom').addEventListener('click',closeStudentForm);
   $('addGuardianBtn').addEventListener('click',()=>{
-    if(guardianDrafts.length>=4)return toast('Limite de quatro responsáveis por matrícula.');guardianDrafts.push(defaultGuardian());renderGuardianRows()
+    if(guardianDrafts.length>=GUARDIAN_LIMIT)return toast('Limite de quatro responsáveis por matrícula.');guardianDrafts.push(defaultGuardian());renderGuardianRows()
   });
   $('guardianRows').addEventListener('input',e=>syncGuardianDraftFromEvent(e.target));
   $('guardianRows').addEventListener('change',e=>syncGuardianDraftFromEvent(e.target));
   ['newStudentName','newStudentEnrollment','newStudentClass'].forEach(id=>$(id).addEventListener('input',updateStudentReview));
-  $('saveStudentBtn').addEventListener('click',()=>saveStudent().catch(e=>toast(e.message)));
+  $('saveStudentBtn').addEventListener('click',()=>saveStudent().catch(e=>{showWizardError(e.message);toast(e.message)}));
   $('cancelEditStudentBtn').addEventListener('click',()=>$('editStudentPanel').classList.add('hidden'));
   $('saveEditStudentBtn').addEventListener('click',async()=>{
     try{

@@ -22,6 +22,8 @@ const {
   validateAttendanceSequence,
   attendanceRate,
   canMessageRole,
+  currentStay,
+  formatStayMinutes,
 } = require('./services/domain');
 const {
   normalizeEmail,
@@ -588,10 +590,13 @@ async function handler(req, res) {
       const student = db.students.find((item) => item.token === tokenCode && item.status === 'ATIVO');
       if (!student) return json(res, 404, { error: 'Token não encontrado ou estudante inativo.' });
       const operational = studentOperationalStatus(db, student.id);
+      const todayRecords = db.attendance.filter((r) => r.studentId === student.id && dateKey(r.timestamp) === dateKey());
       return json(res, 200, {
         student: studentView(user, db, student, { includeGuardians: false }),
         operational,
         nextAction: operational.nextAction,
+        // Tempo desde a última entrada, usado na confirmação de saída. Null se o aluno não está dentro.
+        stay: currentStay(todayRecords),
       });
     }
 
@@ -610,6 +615,8 @@ async function handler(req, res) {
       if (!sequence.ok) return json(res, 409, { error: sequence.error });
 
       const now = new Date();
+      // Permanência desta visita: da última entrada do dia até agora (só faz sentido na saída).
+      const stay = type === 'SAIDA' ? currentStay(todayRecords, now) : null;
       const requestedMethod = String(body.method || 'TOKEN_MANUAL').toUpperCase();
       const method = ['TOKEN_MANUAL', 'QR_CAMERA', 'QR_TOKEN'].includes(requestedMethod) ? requestedMethod : 'TOKEN_MANUAL';
       const record = {
@@ -629,14 +636,14 @@ async function handler(req, res) {
         userId: guardian.id,
         studentId: student.id,
         title: `${type === 'ENTRADA' ? 'Entrada' : 'Saída'} registrada`,
-        message: `${student.name}: ${type.toLowerCase()} registrada no Safe Student em ${formatSchoolDateTime(now)}.`,
+        message: `${student.name}: ${type === 'ENTRADA' ? 'entrada' : 'saída'} registrada no Safe Student em ${formatSchoolDateTime(now)}.${stay ? ` Permaneceu na escola por ${stay.label}.` : ''}`,
         createdAt: now.toISOString(),
         read: false,
         severity: 'INFO',
       }));
       audit(db, user.id, `REGISTRAR_${type}`, 'presenca', record.id, student.name);
       writeDb(db);
-      return json(res, 201, { record, student: studentView(user, db, student), notified: guardians.length });
+      return json(res, 201, { record, student: studentView(user, db, student), notified: guardians.length, stay });
     }
 
     if (req.method === 'GET' && url.pathname === '/api/notifications') {
